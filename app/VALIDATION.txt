@@ -158,3 +158,6 @@ v1.5.0 Blackforge validation — 2026-12-17
 - Deep mode 20-point test passed on official graph, 141 beam states. No global-optimality claim.
 - Final HTML scripts passed JavaScript syntax compilation. Canvas mock exercised 60 category/frame/allocation medallion variants; new black background and camera constants checked. Final browser screenshot and Windows update/rollback testing not performed here.
 - Still unknown: exact live Greatsword connection corrections, full choice/granted-skill ascendancy mechanics, unsupported modifier effects, actual in-game damage and avoidance accuracy. No announced-but-unreleased balance changes applied.
+
+
+v1.5.1 updater hotfix: v1.5.0 published asset digests independently agree with a 64-character ZIP SHA-256 plus LF sidecar. Updated reader downloads raw bytes and explicitly decodes ASCII. Windows PowerShell runtime not available for execution here. Optimizer unchanged.

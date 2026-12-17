@@ -192,3 +192,7 @@ Optimization-first update. Search depth 0/1/2 selects Quick/Standard/Deep. The m
 Black canvas and original cached shaded medallion illustrations. No external font/art downloads. First launch of this version uses a new camera storage key: centered on Duelist with 50% of the reduced maximum zoom (scale 1.5, max 3). Subsequent launches restore the saved camera if browser storage is available. Reset View returns to the initial position; Fit Build and Full Tree are unchanged. Existing launcher, updater, game-data cache and build export format remain supported. Back up important build exports before updating.
 
 Validated against the official pinned 1.0.0 export as well as synthetic fixtures; exact live 1.0.0c topology and in-game calculation parity remain outstanding. See VALIDATION.txt and PATCH-REVIEW.md.
+
+
+## v1.5.1 — updater hotfix
+Checksum downloads are read explicitly as text regardless of response MIME type. All hash verification remains mandatory. No optimizer changes.

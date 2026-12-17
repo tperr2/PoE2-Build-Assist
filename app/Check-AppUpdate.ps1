@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $repo = 'tperr2/PoE2-Build-Assist'
 $zipPath = $null
+$hashPath = $null
 try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $installedText = (Get-Content -LiteralPath (Join-Path $root 'APP-VERSION.txt') -Raw).Trim()
@@ -23,8 +24,13 @@ try {
     Write-Host "Build Assist update available: $installedText -> $remoteText" -ForegroundColor Cyan
     Write-Host "Release notes: https://github.com/$repo/releases/tag/$($release.tag_name)"
     if ((Read-Host 'Close any open Build Assist tabs. Download and install? Type YES to continue') -cne 'YES') { exit 0 }
-    $hashResponse = Invoke-WebRequest -UseBasicParsing -Uri "$base/$hashName" -Headers $headers -TimeoutSec 15
-    $expected = ([string]$hashResponse.Content).Trim()
+    # Windows PowerShell 5.1 can return byte[] for application/octet-stream.
+    # Download to a file and decode explicitly, independent of HTTP content type.
+    $hashPath = Join-Path ([IO.Path]::GetTempPath()) ("BuildAssist-" + [guid]::NewGuid().ToString('N') + '.sha256')
+    Invoke-WebRequest -UseBasicParsing -Uri "$base/$hashName" -Headers $headers -OutFile $hashPath -TimeoutSec 15
+    if ((Get-Item -LiteralPath $hashPath).Length -ne $checksum[0].size) { throw 'Checksum download size mismatch.' }
+    if ($checksum[0].digest -and $checksum[0].digest -ne ("sha256:" + (Get-FileHash -LiteralPath $hashPath -Algorithm SHA256).Hash)) { throw 'Checksum asset digest mismatch.' }
+    $expected = [IO.File]::ReadAllText($hashPath, [Text.Encoding]::ASCII).Trim()
     if ($expected -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid SHA-256 checksum file.' }
     if ($asset[0].digest -and $asset[0].digest -ne "sha256:$expected") { throw 'GitHub asset digest disagrees with the release checksum.' }
     $zipPath = Join-Path ([IO.Path]::GetTempPath()) ("BuildAssist-" + [guid]::NewGuid().ToString('N') + '.zip')
@@ -38,5 +44,6 @@ try {
     Write-Host 'The local application can still be launched. If installation failed, inspect the backup or use Rollback.cmd.'
     exit 1
 } finally {
+    if ($hashPath -and (Test-Path -LiteralPath $hashPath)) { Remove-Item -LiteralPath $hashPath -Force }
     if ($zipPath -and (Test-Path -LiteralPath $zipPath)) { Remove-Item -LiteralPath $zipPath -Force }
 }
