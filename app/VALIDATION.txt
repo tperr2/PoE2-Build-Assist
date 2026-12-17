@@ -148,3 +148,13 @@ v1.4.0 visual-only verification
 - Inspected screenshot at 1080p; actual game layout not verified. Real local-file launch persistence and Windows automatic upgrade/rollback not tested in this environment.
 - No official game data or mechanical changes in this release. Official JSON validation remains outstanding.
 - Engine, legacy benchmark, tests and update scripts compared byte-identical to v1.3.0.
+
+
+v1.5.0 Blackforge validation — 2026-12-17
+- 79/79 regression checks passed in the development JavaScript harness, including rating-based defenses, attribute allocation, search modes and confidence reporting. Release workflow also runs the actual Node test suite.
+- Official export retrieved from grindinggear/poe2-skilltree-export commit 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18, data blob 6f16e7be770d4de3afacd0962a3177099e817019.
+- Graph: 5,422 imported positioned/model nodes, 4,216 reachable (including start); both Duelist ascendancy names present. Validated connected 53-point ordinary allocations in hybrid Standard, fast Quick, and balanced Quick modes. All modeled results finite; tested attribute requirements met. Standard hybrid 324 beam states; fast preset 2.214 estimated attack opportunities/s vs hybrid 1.998 in representative scenarios.
+- Joint Quick 53-point build plus separate ascendancy allowance of 2: valid Master at Arms (2 modeled points); Knight candidate used 1 point. Unsupported choice mechanics excluded.
+- Deep mode 20-point test passed on official graph, 141 beam states. No global-optimality claim.
+- Final HTML scripts passed JavaScript syntax compilation. Canvas mock exercised 60 category/frame/allocation medallion variants; new black background and camera constants checked. Final browser screenshot and Windows update/rollback testing not performed here.
+- Still unknown: exact live Greatsword connection corrections, full choice/granted-skill ascendancy mechanics, unsupported modifier effects, actual in-game damage and avoidance accuracy. No announced-but-unreleased balance changes applied.

@@ -60,3 +60,10 @@ Reviewed the official 1.0.0c notes (https://pathofexile2.com/en/community/post/1
 - https://pathofmuffins.com/gems/lightning-attunement — 25% gain as extra lightning, less cold/fire (not modeled); https://metabot.gg/en/path-of-exile-2/support-gems/lightning-attunement — 100% cost.
 - https://www.poe2wiki.net/wiki/Bleed_I — 50% bleed chance, 120% cost; older record cross-check required when patch changes.
 - https://poe2db.tw/us/Herald_of_Blood ; https://poe2db.tw/us/Attrition ; https://poe2db.tw/us/Wind_Dancer ; https://poe2db.tw/us/Herald_of_Thunder — all reserve 30 Spirit; manual effective assumptions for unmodeled effects.
+
+
+# v1.5.0 — December 17, 2026
+Official 1.0.0 passive export fetched and parsed directly from pinned commit 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18; blob 6f16e7be770d4de3afacd0962a3177099e817019. The 1.0.0c hotfix review (through Hotfix 3, December 17) identifies no new published tree export. Keep Greatsword compatibility exclusions; do not invent live edges. Defensive rating estimates informed by Path of Building PoE2 CalcDefence.lua (monster hit and deflection curves); armour uses a disclosed approximate 10x incoming-hit coefficient, not verified exact live parity. No announced future Cyclone adjustment applied.
+- https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json
+- https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Modules/CalcDefence.lua
+- https://maxdps.com/poe2/patch-notes/1-0-0c-hotfix-3
