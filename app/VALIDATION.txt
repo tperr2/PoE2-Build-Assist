@@ -1,0 +1,150 @@
+Build Assist v1.2 — synthetic fixtures only
+PASS modern class-start and numeric IDs
+PASS separate ordinary pool
+PASS strict parsing rejects unknown conditions and other weapons
+PASS additive pools and multiplicative more
+PASS zero bleed source means no bleed
+PASS lightning shock amplifies bleed, zero lightning removes shock
+PASS conversion reduces physical bleed
+PASS no mana sustain removes hit throughput
+PASS all seven 53 point profiles connected
+PASS lock and exclude honored
+PASS disconnected and duplicate allocations rejected
+PASS no fake positions
+PASS raw 1.0-style IDs, zero-based class start and ascendancy names
+PASS critical hits improve shock and strongest-bleed estimate
+PASS shock magnitude capped at 100 percent
+PASS class-specific modifier override and curved edge
+PASS elemental modifier applies to lightning-only modeled component
+PASS doctor ranks paths and refunds with exact score differences
+PASS doctor detects and repairs poor allocation while preserving locks
+PASS connected refund reorder handles alternate routes
+PASS cluster extension has legal acquisition sequence
+PASS ascendancy root and graph isolated from ordinary allocation
+PASS choice nodes and dependent paths blocked; no invented point grants
+PASS combined armour and evasion parsed
+PASS joint optimization has two independent legal budgets and consistent metrics
+PASS beam never worse than greedy plus legal refinement on fixture
+PASS doctor accounts for selected ascendancy modifiers
+PASS Charged Slash converts 75% and base slash shocks; readied spin cannot shock
+PASS Perforate drill guarantees bleed and has five times base magnitude
+PASS secondary time share has exact endpoint behavior and shared mana demand
+PASS strongest active bleed is not stacked across identical streams
+PASS skill-specific strike stats only scale modeled strike components
+PASS Crimson Assault whitelist only accepts the complete supported stat set
+PASS branch search never reduces modeled score or violates constraints
+PASS real ally modifier gives zero solo benefit, only configured uptime credit
+PASS conditions require exact supported wording; no accidental ally or weapon bonuses
+PASS solo optimizer avoids inactive ally branch when equivalent active route exists
+PASS inactive ally travel permitted when required by locked destination
+PASS Master at Arms does not imply ally presence; asc selection respects settings
+PASS legacy candidate cannot select inactive node over modeled search
+PASS Build Doctor respects changed uptime and reports zero-benefit node
+PASS supported condition fractions apply separately and unknown enemy conditions stay unmodeled
+PASS faster bleeding increases magnitude but shortens application window
+PASS critical-only bleeding and shock magnitude require critical hits
+PASS Karui life bonus and zero-cost attack
+PASS Karui damage and life-cost factor remain in every passive preview
+PASS Karui life cost is independent of mana-only cost reductions
+PASS Herald magnitude applies only to bleeding, weakness scales both
+PASS fixed Karui mode cannot pretend to allocate another ascendancy or extra points
+PASS new sword profiles distinguish strikes and guaranteed blood waves
+PASS 1.0.0c Greatsword wheel excluded without rewiring
+PASS boss cycle disabled preserves ordinary model and clear is unchanged
+PASS rupture accelerates but never exceeds the applied bleed budget
+PASS dash toggle, consumed Blood Loss, and leech are separate
+PASS zero bleed and hit Blood Loss sources yield no dash payoff
+PASS cycle cooldown, mana and attack speed influence cadence
+PASS cycle scores finite and optimizer respects exact 53 points
+PASS custom preferences preserve default objective and change speed emphasis
+58 tests passed — synthetic fixture only, NOT official data.
+PASS 1080p fixture cycle panel, preset, and metrics; no JavaScript page errors.
+PASS 1440p fixture cycle panel and worker optimization (8 points); no JavaScript page errors.
+
+JavaScript syntax checks passed. Windows PowerShell scripts not executed. Actual tree download failed DNS; no live tree validation, no PoB parity, no Windows updater verification.
+
+v1.3.0 regression run
+PASS modern class-start and numeric IDs
+PASS separate ordinary pool
+PASS strict parsing rejects unknown conditions and other weapons
+PASS additive pools and multiplicative more
+PASS zero bleed source means no bleed
+PASS lightning shock amplifies bleed, zero lightning removes shock
+PASS conversion reduces physical bleed
+PASS no mana sustain removes hit throughput
+PASS all seven 53 point profiles connected
+PASS lock and exclude honored
+PASS disconnected and duplicate allocations rejected
+PASS no fake positions
+PASS raw 1.0-style IDs, zero-based class start and ascendancy names
+PASS critical hits improve shock and strongest-bleed estimate
+PASS shock magnitude capped at 100 percent
+PASS class-specific modifier override and curved edge
+PASS elemental modifier applies to lightning-only modeled component
+PASS doctor ranks paths and refunds with exact score differences
+PASS doctor detects and repairs poor allocation while preserving locks
+PASS connected refund reorder handles alternate routes
+PASS cluster extension has legal acquisition sequence
+PASS ascendancy root and graph isolated from ordinary allocation
+PASS choice nodes and dependent paths blocked; no invented point grants
+PASS combined armour and evasion parsed
+PASS joint optimization has two independent legal budgets and consistent metrics
+PASS beam never worse than greedy plus legal refinement on fixture
+PASS doctor accounts for selected ascendancy modifiers
+PASS Charged Slash converts 75% and base slash shocks; readied spin cannot shock
+PASS Perforate drill guarantees bleed and has five times base magnitude
+PASS secondary time share has exact endpoint behavior and shared mana demand
+PASS strongest active bleed is not stacked across identical streams
+PASS skill-specific strike stats only scale modeled strike components
+PASS Crimson Assault whitelist only accepts the complete supported stat set
+PASS branch search never reduces modeled score or violates constraints
+PASS real ally modifier gives zero solo benefit, only configured uptime credit
+PASS conditions require exact supported wording; no accidental ally or weapon bonuses
+PASS solo optimizer avoids inactive ally branch when equivalent active route exists
+PASS inactive ally travel permitted when required by locked destination
+PASS Master at Arms does not imply ally presence; asc selection respects settings
+PASS legacy candidate cannot select inactive node over modeled search
+PASS Build Doctor respects changed uptime and reports zero-benefit node
+PASS supported condition fractions apply separately and unknown enemy conditions stay unmodeled
+PASS faster bleeding increases magnitude but shortens application window
+PASS critical-only bleeding and shock magnitude require critical hits
+PASS Karui life bonus and zero-cost attack
+PASS Karui damage and life-cost factor remain in every passive preview
+PASS Karui life cost is independent of mana-only cost reductions
+PASS Herald magnitude applies only to bleeding, weakness scales both
+PASS fixed Karui mode cannot pretend to allocate another ascendancy or extra points
+PASS new sword profiles distinguish strikes and guaranteed blood waves
+PASS 1.0.0c Greatsword wheel excluded without rewiring
+PASS boss cycle disabled preserves ordinary model and clear is unchanged
+PASS rupture accelerates but never exceeds the applied bleed budget
+PASS dash toggle, consumed Blood Loss, and leech are separate
+PASS zero bleed and hit Blood Loss sources yield no dash payoff
+PASS cycle cooldown, mana and attack speed influence cadence
+PASS cycle scores finite and optimizer respects exact 53 points
+PASS custom preferences preserve default objective and change speed emphasis
+58 tests passed — synthetic fixture only, NOT official data.
+PASS legacy manual hit inputs remain unchanged when weapon mode is off
+PASS individual swords derive average hit and harmonic cadence
+PASS support masks enforce socket capacity, family and component eligibility
+PASS Rapid Attacks II is additive with passive attack speed
+PASS Deep Cuts II reduces hits but boosts bleeding without double penalty
+PASS Brutality II retains elemental damage and gains physical damage
+PASS support cost can limit throughput and Karui uses supported cost
+PASS Spirit budget and other reservations are enforced
+PASS Attrition affects boss hits only, not bleed or clearing
+PASS Spirit ranking omits unmeasured Wind Dancer and Thunder, respects other reserve
+PASS support ranking enumerates distinct eligible kits on a shared reference
+PASS sword comparison preserves baseline and checks both replacement hands
+PASS support-aware boss cycle retains rupture budget and 53 connected points
+71 total tests passed — synthetic fixture only, NOT official data.
+Browser: 1920x1080 and 2560x1440 passed in page.set_content; 1369 support combinations, spirit, weapon comparison, heatmap, 53 allocations, export/import; no page errors. Local file navigation blocked by administrative policy.
+No Windows updater runtime or actual GGG JSON validation.
+
+v1.4.0 visual-only verification
+- 71/71 unchanged engine regression tests passed (synthetic fixture only).
+- All embedded JavaScript passed node --check.
+- Chromium set_content fixture test passed at 1920x1080 and 2560x1440, no horizontal document overflow or uncaught page errors.
+- Default Duelist camera, zoom, camera save/restore with simulated localStorage, minimap navigation and toggle, reset view, sidebar toggles and drag resize, and fullscreen tested successfully.
+- Inspected screenshot at 1080p; actual game layout not verified. Real local-file launch persistence and Windows automatic upgrade/rollback not tested in this environment.
+- No official game data or mechanical changes in this release. Official JSON validation remains outstanding.
+- Engine, legacy benchmark, tests and update scripts compared byte-identical to v1.3.0.
