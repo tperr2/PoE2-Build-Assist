@@ -1,0 +1,63 @@
+name: Publish Build Assist
+on:
+  push:
+    branches: [main]
+    paths:
+      - release-tools/RELEASE-VERSION.txt
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stable-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate version and check for existing release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' < app/APP-VERSION.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$version" == "$(tr -d '\r\n' < release-tools/RELEASE-VERSION.txt)" ]]
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release already exists. Refusing to overwrite."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build and test
+        if: steps.version.outputs.exists == 'false'
+        run: python3 release-tools/package.py
+      - name: Commit bootstrapped source files
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/
+          if ! git diff --cached --quiet; then
+            git commit -m "Materialize verified application source"
+            git push origin HEAD:main
+          fi
+      - name: Publish verified assets
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          name="PoE2-Build-Assist-$TAG.zip"
+          [[ "$(sha256sum "dist/$name" | cut -d' ' -f1)" == "$(cat "dist/$name.sha256")" ]]
+          gh release create "$TAG" "dist/$name" "dist/$name.sha256" --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" --draft --title "Build Assist $TAG" --notes-file release-tools/RELEASE-NOTES.md
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > /tmp/release-assets
+          printf '%s\n' "$name" "$name.sha256" | sort | diff - /tmp/release-assets
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
