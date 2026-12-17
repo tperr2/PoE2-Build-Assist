@@ -1,19 +1,17 @@
-# PoE2-Build-Assist
-Intelligent Path of Exile 2 build optimizer
+# PoE2 Build Assist
 
-## Project status
-Duelist-first, dual-sword theorycrafting preview. Recommendations are model estimates, not verified in-game DPS. The official passive-tree import still requires real-tree validation. This is an unofficial fan project, not affiliated with Grinding Gear Games.
+Unofficial Duelist-first build optimizer. Recommendations remain estimates. Official game-tree and in-game DPS validation are outstanding.
 
-## Windows updates
-The v1.2.1 updater bootstrap checks this repository's latest stable GitHub release at startup. Installation requires explicit approval. It verifies the ZIP's SHA-256 checksum, backs up application files, and preserves local game data and saved builds. `Check-AppUpdate.cmd` checks manually; `Launch.cmd --offline` skips the check; `Rollback.cmd` restores a compatible backup.
+## Releases
 
-## Release publishing contract
-1. Build and test the complete application package; keep character data, downloaded game assets, caches, credentials, and generated Workspace.html out of release artifacts.
-2. Set `APP-VERSION.txt` to the three-part version (e.g. `1.2.1`). Keep it consistent with the release tag and package name.
-3. Create a stable GitHub release tagged `vX.Y.Z`, with the full `PoE2-Build-Assist-vX.Y.Z.zip` and a companion `PoE2-Build-Assist-vX.Y.Z.zip.sha256` containing only its hexadecimal SHA-256 digest. The ZIP must contain the supported application files directly at its root, not inside a wrapper folder.
-4. Keep the release a draft until both assets and release notes are ready. Do not publish unreviewed changes or prereleases to the stable channel.
-5. Verify the published release and test a Windows upgrade and rollback on a disposable copy before relying on it.
+[Download stable releases](https://github.com/tperr2/PoE2-Build-Assist/releases). Existing installations use Launch.cmd or Check-AppUpdate.cmd to check, verify, and install releases with user approval.
 
-The initial release still needs to be uploaded and published. SHA-256 checks integrity, not trust in the publisher. Keep repository write access restricted and a separate backup of the initial local installation. Windows updater execution has not yet been independently tested.
+## Automated release pipeline
 
-[Releases](https://github.com/tperr2/PoE2-Build-Assist/releases)
+The source lives in app/. To release a new version, finish and test all source changes, update app/APP-VERSION.txt, and **change release-tools/RELEASE-VERSION.txt last** (or include it in the same atomic commit). The publishing workflow runs only on main when the release marker or workflow changes, or by explicit manual dispatch. The versions must match. Never reuse a published tag.
+
+The initial 1.4.0 run imports missing unchanged files from the pinned, SHA-256-verified v1.2.1 archive, reconstructs the current tests and validation report, verifies each of the 19 original v1.4.0 application files by SHA-256, and commits the full source. Future versions build directly from source. The HTML is regenerated from ui.html, engine.js and legacy.js. The pipeline runs syntax and engine tests, packages only the updater's allowlisted files and creates a SHA-256 checksum. It publishes a draft first, checks assets, then makes it stable. No downloaded game data, credentials, caches, or personal builds are packaged.
+
+Windows installation and rollback, live game data, and true game-mechanical parity require separate testing. Checksums establish integrity, not independent publisher identity.
+
+Release notes: release-tools/RELEASE-NOTES.md. Do not enable publication from pull requests or untrusted branches. Keep repository write access restricted.

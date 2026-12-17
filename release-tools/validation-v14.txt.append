@@ -1,0 +1,11 @@
+Browser: 1920x1080 and 2560x1440 passed in page.set_content; 1369 support combinations, spirit, weapon comparison, heatmap, 53 allocations, export/import; no page errors. Local file navigation blocked by administrative policy.
+No Windows updater runtime or actual GGG JSON validation.
+
+v1.4.0 visual-only verification
+- 71/71 unchanged engine regression tests passed (synthetic fixture only).
+- All embedded JavaScript passed node --check.
+- Chromium set_content fixture test passed at 1920x1080 and 2560x1440, no horizontal document overflow or uncaught page errors.
+- Default Duelist camera, zoom, camera save/restore with simulated localStorage, minimap navigation and toggle, reset view, sidebar toggles and drag resize, and fullscreen tested successfully.
+- Inspected screenshot at 1080p; actual game layout not verified. Real local-file launch persistence and Windows automatic upgrade/rollback not tested in this environment.
+- No official game data or mechanical changes in this release. Official JSON validation remains outstanding.
+- Engine, legacy benchmark, tests and update scripts compared byte-identical to v1.3.0.
