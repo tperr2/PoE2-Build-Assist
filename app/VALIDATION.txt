@@ -161,3 +161,12 @@ v1.5.0 Blackforge validation — 2026-12-17
 
 
 v1.5.1 updater hotfix: v1.5.0 published asset digests independently agree with a 64-character ZIP SHA-256 plus LF sidecar. Updated reader downloads raw bytes and explicitly decodes ASCII. Windows PowerShell runtime not available for execution here. Optimizer unchanged.
+
+v1.6.0 — Dynamic passive scoring
+Node 24.24.0, Linux. 96 synthetic tests passed (79 existing and 17 new).
+The seeded stress run checked 3,000 cases across seven profiles for finite metrics, repeatability, neutral baselines, bounded uptimes, bleed budgets and damage accounting.
+Pinned grindinggear/poe2-skilltree-export commit 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18, data.json Git blob 6f16e7be770d4de3afacd0962a3177099e817019.
+5,422 loaded nodes. 4,215 reachable ordinary candidates plus Duelist start. Eight Greatsword nodes excluded. No topology repair attempted.
+15 pinned-tree allocations passed connectivity and exact budget checks. All seven profiles at 53 points, a low-mana Fast comparison, auto ascendancy with boss cycle, fixed Karui, depth 2 with lock/exclusion, depth 0 with 123 points, and three Fast preference comparisons.
+Fast comparison used Perforate drill, Charged Slash 25%, default inputs otherwise, depth 0, 53 points, no ascendancy. Bleeding priority 0 to 200 changed 22 points. A separate low-mana 53 point run at depth 1 kept the same selected set as v1.5.1. No claim of a globally optimal route.
+Packaged HTML scripts tested in Node with a simulated DOM and worker messaging. Verified a 53-point optimization, score parity, inspector, explicit zero, automatic reset, both save/load modes and Build Doctor. No browser rendering, Windows launcher/updater, live patch or in-game DPS validation.

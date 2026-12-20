@@ -98,4 +98,134 @@ test('flex attributes cannot satisfy three attributes with two nodes',()=>{const
 test('attribute targets are included in objective without affecting damage',()=>{const b={...base,reqStr:10},a=BA.evaluator(b)(BA.zero()),c=BA.evaluator(b)(BA.parse(['+5 to any Attribute']).v);assert(c.score>a.score);assert.equal(c.boss.total,a.boss.total);assert.equal(c.attributes.missing,5);});
 test('search depths preserve exact budgets, exclusions and locks',()=>{for(const searchDepth of [0,1,2]){const r=BA.optimize(g,12,{...base,searchDepth},'hybrid',1,new Set(['103']),new Set(['145']));assert(BA.valid(g,r.order,12,new Set(['145']),new Set(['103'])));}});
 test('confidence explicitly distinguishes unsupported lines from recognized effects',()=>{const f=fixture();f.nodes[101].stats=['10% increased Physical Damage','Special unsupported effect'];const h=BA.graph(f);const c=BA.confidence(h,['101'],[],base);assert.equal(c.recognized,1);assert.equal(c.unsupported,1);assert.equal(c.estimated,true);assert.equal(c.liveTopologyVerified,false);});
+
+// 1.6.0. Compare real choices at equal point cost as well as isolated deltas.
+const near=(x,y,tol=1e-9)=>assert(Math.abs(x-y)<tol,`${x} vs ${y}`);
+const dual={...base,skill:'perforate',secondarySkill:'charged',secondaryShare:25};
+const starved={...dual,manaRegen:6};
+const mod=(...lines)=>BA.parse(lines).v;
+const speed=mod('10% increased Attack Speed');
+const versusBleed='20% increased Attack Damage against Bleeding Enemies';
+const versusShock='30% increased Damage with Hits against Shocked Enemies';
+function fork(a,b,c='No effect'){
+ const f=fixture();
+ for(const [id,line] of [[101,a],[130,b],[160,c]])f.nodes[id].stats=[line];
+ return BA.graph(f);
+}
+test('mana-capped speed never earns a speed bonus on any profile',()=>{
+ for(const p of Object.keys(BA.profiles)){
+  const ev=BA.evaluator(starved,p),a=ev(BA.zero()),b=ev(speed);
+  near(a.boss.sustainedRate,.75);near(b.boss.sustainedRate,.75);
+  near(a.boss.total,b.boss.total);near(a.score,b.score);
+  near(ev(mod('10% reduced Attack Speed')).score,a.score);
+ }
+});
+test('a partially capped attack gets only the realizable speed benefit',()=>{
+ const b={...base,manaRegen:15.2,manaCost:8};
+ const ev=BA.evaluator(b,'fast'),r=ev(speed);
+ near(r.boss.sustainedRate,1.9);assert(r.score>0);
+ near(r.score,ev(mod('50% increased Attack Speed')).score);
+});
+test('mana availability flips the selected node from sustain to speed',()=>{
+ const h=fork('10% increased Melee Attack Speed','10% increased Mana Regeneration Rate');
+ assert.deepEqual(BA.optimize(h,1,starved,'fast').order,['130']);
+ assert.deepEqual(BA.optimize(h,1,{...dual,manaRegen:100},'fast').order,['101']);
+});
+test('zero mana, free skills and cooldown-limited rotations have distinct cadence',()=>{
+ near(BA.evaluator({...base,manaRegen:0},'fast')(speed).score,0);
+ assert(BA.evaluator({...base,manaRegen:0,manaCost:0},'fast')(speed).score>0);
+ for(const b of [{...cycleBase,cycleDashCooldown:30},{...cycleBase,manaRegen:1}]){
+  const ev=BA.evaluator({...b,prefClear:0},'fast');
+  near(ev(speed).boss.sustainedRate,ev(BA.zero()).boss.rate);
+  // Dash consumes earlier at higher speed, so isolate the speed preference from that payoff.
+  near(ev(speed).score,BA.evaluator({...b,prefClear:0,prefSpeed:0},'fast')(speed).score);
+  near(BA.evaluator({...b,prefClear:0,cycleDashPct:0},'fast')(speed).score,0);
+ }
+});
+test('bleed slider applies to every profile without changing displayed damage',()=>{
+ const v=mod('10% increased Bleeding Magnitude');
+ for(const p of Object.keys(BA.profiles)){
+  const [a,b,c]=[0,100,200].map(prefBleed=>BA.evaluator({...dual,prefBleed},p)(v));
+  near(a.score,0);assert(c.score>b.score&&b.score>a.score);near(a.boss.total,c.boss.total);
+ }
+});
+test('Fast switches to magnitude when bleeding priority rises',()=>{
+ const h=fork('10% increased Bleeding Magnitude','6% increased Damage');
+ assert.deepEqual(BA.optimize(h,1,dual,'fast').order,['130']);
+ assert.deepEqual(BA.optimize(h,1,{...dual,prefBleed:200},'fast').order,['101']);
+});
+test('no source cannot bootstrap auto bleed or shock',()=>{
+ const b={...base,bleed:0,lightning:0};
+ near(BA.evaluator(b)(mod(versusBleed,versusShock,'100% increased Attack Speed against Bleeding Enemies')).score,0);
+});
+test('automatic conditions match independent scenario-specific manual overrides',()=>{
+ const v=mod(versusBleed,versusShock),s=BA.evaluator(starved)(v);
+ assert(s.boss.autoUptime.bleedEnemyUptime>s.clear.autoUptime.bleedEnemyUptime);
+ for(const which of ['clear','boss']){
+  const z=BA.scenario(BA.zero(),starved,which);
+  const manual=BA.parse([versusBleed,versusShock],{bleedEnemyUptime:z.bleedU*100,shockEnemyUptime:z.shockU*100});
+  near(BA.scenario(manual.v,starved,which).total,s[which].total);
+ }
+});
+test('auto bleed changes the actual route and respects explicit zero on reused graphs',()=>{
+ const h=fork(versusBleed,'8% increased Damage');
+ for(const searchDepth of [0,1,2])for(const [bleedEnemyUptime,want] of [[-1,'101'],[0,'130'],[25,'130'],[100,'101'],[-1,'101']]){
+  const b={...dual,bleedEnemyUptime,searchDepth};
+  const r=BA.optimize(h,1,b,'fast');assert.deepEqual(r.order,[want]);
+  near(r.score,BA.evaluator(b,'fast')(BA.aggregate(h,r.order)).score);
+ }
+});
+test('different automatic modifiers never alias in search cache',()=>{
+ const h=fork(versusShock,versusBleed);
+ const b={...base,lightning:0,skill:'perforate'};
+ assert.deepEqual(BA.optimize(h,1,b,'fast').order,['130']);
+ assert.deepEqual(BA.optimize(h,1,{...b,skill:'charged',bleed:0,lightning:800},'fast').order,['101']);
+});
+test('revaluation includes newly acquired bleed sources and preserves inputs',()=>{
+ const v=mod(versusBleed),copy=JSON.stringify(v),b={...base,bleed:0};
+ const e=BA.evaluator(b),src=mod('50% chance to inflict Bleeding');
+ near(e(v).score,0);assert(e(BA.add(src,v)).score>e(src).score);
+ const sum=BA.add(v,v);near(sum.auto.bleedEnemyUptime.generic,40);
+ assert.equal(JSON.stringify(v),copy);near(e(v).score,0);
+});
+test('hit-only damage cannot increase applied bleed or shock chance',()=>{
+ for(const b of [dual,cycleBase]){
+  const ev=BA.evaluator(b),a=ev(BA.zero()).boss,c=ev(mod(versusShock)).boss;
+  assert(c.direct>a.direct);near(c.shockU,a.shockU);
+  if(c.cycle)near(c.cycle.bleedBudget,a.cycle.bleedBudget);
+  else near(c.bleed,a.bleed);
+ }
+});
+test('capped chance falls behind magnitude on guaranteed bleeds and saturated shocks',()=>{
+ const h=fork('40% chance to inflict Bleeding','8% increased Bleeding Magnitude');
+ assert.deepEqual(BA.optimize(h,1,{...base,bleed:0},'bleed').order,['101']);
+ assert.deepEqual(BA.optimize(h,1,{...base,skill:'perforate'},'bleed').order,['130']);
+ const s=fork('50% increased Shock Chance','12% increased Magnitude of Shock');
+ assert.deepEqual(BA.optimize(s,1,{...base,skill:'charged',lightning:5000},'lightning').order,['130']);
+});
+test('a stat shortfall changes the preferred point until the requirement is met',()=>{
+ const h=fork('+5 to any Attribute','5% increased Damage');
+ for(const [baseDex,id] of [[5,'101'],[10,'130'],[15,'130']])
+  assert.deepEqual(BA.optimize(h,1,{...base,baseDex,reqDex:10},'fast').order,[id]);
+});
+test('defensive urgency ends at the configured single hit and respects weight zero',()=>{
+ const a={...base,prefClear:0,armour:0,evasion:0,incomingPhysShare:100,bossIncomingHit:1000};
+ const v=mod('10% increased maximum Life');
+ const sc=(life,prefDef=100)=>BA.evaluator({...a,life,prefDef})(v).score;
+ assert(sc(900)>sc(1500));near(sc(900,0),0);
+ const h=fork('10% increased maximum Life','5.5% increased Damage');
+ assert.deepEqual(BA.optimize(h,1,{...a,life:900},'fast').order,['101']);
+ assert.deepEqual(BA.optimize(h,1,{...a,life:1500},'fast').order,['130']);
+});
+test('weapon swap and ally conditions remain opt-in, unknown effects remain unknown',()=>{
+ const v=BA.parse(['15% increased Damage if you have Swapped Weapons Recently','20% increased Damage while you have an Ally in your Presence','25% more Damage against Shocked Enemies','5% increased Damage with Bows against Bleeding Enemies'],dual);
+ assert.equal(v.inactive.length,2);assert.equal(v.unknown.length,2);near(v.v.generic,0);
+});
+test('Build Doctor and selected equipment contexts agree on automatic bonuses',()=>{
+ const h=fork(versusBleed,'8% increased Damage');
+ const b={...base,bleed:0},ctx=mod('100% chance to inflict Bleeding');
+ const r=BA.optimize(h,1,b,'fast',1,new Set(),new Set(),null,ctx);
+ assert.deepEqual(r.order,['101']);
+ near(BA.diagnose(h,r.order,1,b,'fast',1,new Set(),new Set(),ctx).base,r.score);
+});
 console.log(`${tests} total tests passed — synthetic fixture only, NOT official data.`);

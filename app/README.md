@@ -1,3 +1,21 @@
+# Build Assist v1.6.0 — Dynamic passive scoring
+
+Extract the entire package to a separate folder and run Launch.cmd. Keep your prior folder and exported builds. Open a saved build or load the dual-sword preset, check the inputs and optimize again to apply the revised scoring. The historical release notes below describe older versions.
+
+## Using the new controls
+
+- In Combat conditions, blank Enemy bleeding and Enemy shocked fields use Auto. A number from 0 to 100 overrides one status. The reset button restores both to Auto. Earlier saves with a numeric zero keep that explicit value. A blank field is saved as -1 in the v4 baseline. Other conditions including weapon swaps and allies remain manual.
+- An automatic bonus uses each candidate's baseline bleed or shock uptime separately for clearing and bosses. A second calculation applies the weighted additive effects once. Effects cannot generate their own initial uptime. The inspector reports the current allocation's estimates. Unsupported conditional effects receive no numeric credit.
+- All profiles now multiply the bleed component's normal weight by Bleeding priority divided by 100. Zero removes the direct preference. Indirect benefits such as conditional attack damage can still matter. Preferences do not modify the displayed damage itself.
+- Speed preference uses sustainable actions per second. The standard model applies mana uptime once. The boss rotation has already accounted for costs and cooldowns. The sustain preference measures mana coverage at fixed pre-passive cadence to avoid rewarding slower attacks. Actual throughput and displayed mana uptime still depend on the candidate. A change in rotation timing can independently affect Blood Loss.
+- The defense score adds 0.20 times the change in the fraction of a configured unavoided hit that can be survived, capped at one. This is a scoring heuristic inside the existing defense weight. It is not a requirement. Beyond the threshold, effective life and hit survival still matter.
+- Damage with Hits uses a separate additive contribution to direct hits. This does not increase the initially applied bleed or shock chance. Existing hit-based rotation effects still use hit damage. The supported dual-sword melee setup also recognizes Melee Attack Speed.
+
+## Verification
+
+Run node app/test.js from the repository root for regressions. Run node release-tools/stress-scoring.js for seeded checks. Run node release-tools/verify-tree.js path/to/data.json with the pinned export, optionally adding --full for the longer route suite. The export is never bundled in the release ZIP.
+
+---
 # Build Assist v1.2.1 — GitHub updater bootstrap
 
 The optimizer is unchanged from v1.2. Close the application and extract this entire package over a backed-up v1.2 installation once. Launch.cmd checks stable releases in https://github.com/tperr2/PoE2-Build-Assist and offers installation only after explicit approval. Launch.cmd --offline skips the network check. Check-AppUpdate.cmd checks manually. No GitHub account or token is required for downloads. Future releases must include this package file layout, matching APP-VERSION.txt, a ZIP named PoE2-Build-Assist-vX.Y.Z.zip and a .sha256 companion containing only the 64-character hex digest. SHA-256 detects corruption, not a malicious release by someone controlling the repository. Only publish reviewed code. The updater preserves data, saved builds and Workspace.html, backs up known application files, and restores on ordinary copy errors. Rollback supports backups created by the new updater; preserve a separate copy of v1.2 for initial rollback. Power loss and Windows runtime are untested. Do not run concurrent updates. No release has been published as part of local package creation.
